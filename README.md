@@ -8,7 +8,7 @@
 - J.E. Hendrix — original Small-MAC linker (8080/CP/M, 1985)
 - Alex Cameron — TMS9900 port (1984), Eclipse cross-compiler (2015), ongoing development
 
-**Current version:** 3.10.3
+**Current version:** 3.10.4
 
 ---
 
@@ -402,6 +402,7 @@ Key fields:
 | 3.10.1 | Reference-slot lint (formerly `drel -c`): every external reference must be an ABS word its module emitted, claimed by one symbol; FATAL otherwise. Builds no longer need DREL. Output unchanged |
 | 3.10.2 | FATAL if a resident module ends at or above the lowest overlay address (a library member loaded after the overlays is placed above them by their size). Output unchanged |
 | 3.10.3 | Pages are per segment: paged blocks in different segments are never merged, `-Y` checks (segment, page) pairs, `window 8-n` may reach D. A paged block whose sector padding would cross its segment carries its true size, so an overlay may use its whole 4K page (the old >0FC0 limit) |
+| 3.10.4 | Page map raised from 192 to 384 entries: an EXE image is written in >1F8-byte blocks, one entry each, so the old limit capped an image at about 90K. Output unchanged |
 
 ---
 
