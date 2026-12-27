@@ -3,7 +3,7 @@
  Name        : link99.c K&R version
  Authors     : J. E. Hendrix (original Small-MAC linker, 1985)
                Alex Cameron (TMS9900 port 1984; Eclipse cross-compiler 2015)
- Version     : 3.10.3
+ Version     : 3.10.4
  Copyright   : Free to use
  Description : Relocatable linker/loader for the TMS9900 architecture.
                Based on the Small-MAC linkage editor (ver 1.0).
@@ -246,6 +246,10 @@
                        @SYM+2 against an EXT works; it was overwritten
                        with SYM.  No earlier object used one.  Without -Y the output is
                        byte-identical to 3.9.59.
+ 3.10.4 A. Cameron     MAXPMODS 192 -> 384.  An EXE image is written in
+                       blocks of >1F8 bytes, each a page-map entry, so
+                       192 entries capped an image at about 90K; SMALLC99
+                       reached it.  Output unchanged.
  3.10.3 A. Cameron     A page is per SEGMENT (16 segments x 16 pages):
                        page 3 behind >8000 is not page 3 behind >9000.
                        merge_pagemap() no longer joins same-numbered
@@ -622,7 +626,7 @@
 ** more; the arrays cost 10 bytes/slot in global static plus 8/slot in
 ** write_exe's stack frame.
 */
-#define MAXPMODS    192             /* max modules/chunks tracked in page map */
+#define MAXPMODS    384             /* max modules/chunks tracked in page map */
 #define PMTERM      0xFFFF          /* page-map table terminator word       */
 #define EXE_MAX_BLOCK 0x01F8          /* one sector minus header; aligns blocks to sector boundaries */
 
@@ -1512,7 +1516,7 @@ int main(argc, argv)
 	int argc; char **argv;
 {
 	putls("----------------------------------------------------\n");
-	putls("TMS9900 Relocatable Object Linker  Version 3.10.3\n");
+	putls("TMS9900 Relocatable Object Linker  Version 3.10.4\n");
 	putls("Original CP/M version: Alexander Cameron, January 1985\n");
 	putls("MSDOS/PC port:         Alexander Cameron, May 2010 - July 2019\n");
 	putls("Explicit XREFS + PREL/AORG CT provenance\n");
