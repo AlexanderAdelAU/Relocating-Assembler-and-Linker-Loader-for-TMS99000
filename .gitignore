@@ -5,9 +5,10 @@ build/
 Debug/
 Release/
 *.o
-# gcc output of the README's build lines, in the repository root
+# gcc output of MAKE_TOOLS.bat (the README's build lines), in the repository root
 /r99.exe
 /link99.exe
+/drel.exe
 # Eclipse workspace files
 .settings/
 .project
