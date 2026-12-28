@@ -3,7 +3,7 @@
  Name        : link99.c K&R version
  Authors     : J. E. Hendrix (original Small-MAC linker, 1985)
                Alex Cameron (TMS9900 port 1984; Eclipse cross-compiler 2015)
- Version     : 3.10.4
+ Version     : 3.10.5
  Copyright   : Free to use
  Description : Relocatable linker/loader for the TMS9900 architecture.
                Based on the Small-MAC linkage editor (ver 1.0).
@@ -246,6 +246,12 @@
                        @SYM+2 against an EXT works; it was overwritten
                        with SYM.  No earlier object used one.  Without -Y the output is
                        byte-identical to 3.9.59.
+ 3.10.5 A. Cameron     An ABS entry point (R99: ENT of an EQU constant)
+                       resolves to its value.  link() deferred every
+                       non-PREL entry as data and never came back to an
+                       ABS one, leaving its references 0 with no error;
+                       resolve() would also have added cbase.  Output
+                       unchanged for objects without ABS entries.
  3.10.4 A. Cameron     MAXPMODS 192 -> 384.  An EXE image is written in
                        blocks of >1F8 bytes, each a page-map entry, so
                        192 entries capped an image at about 90K; SMALLC99
@@ -1516,7 +1522,7 @@ int main(argc, argv)
 	int argc; char **argv;
 {
 	putls("----------------------------------------------------\n");
-	putls("TMS9900 Relocatable Object Linker  Version 3.10.4\n");
+	putls("TMS9900 Relocatable Object Linker  Version 3.10.5\n");
 	putls("Original CP/M version: Alexander Cameron, January 1985\n");
 	putls("MSDOS/PC port:         Alexander Cameron, May 2010 - July 2019\n");
 	putls("Explicit XREFS + PREL/AORG CT provenance\n");
@@ -1784,8 +1790,10 @@ link()
 			if (pass == 2)
 				*(xrnext + FLG) &= HIGH;    /* clear data flags on pass 2     */
 
-			if (pass == 1 && (*(epnext + FLG) & ~FLGAORG & 0xFF) != PREL) {
-				/* External symbol has a data entry point - flag for later    */
+			if (pass == 1 && (*(epnext + FLG) & ~FLGAORG & 0xFF) == DREL) {
+				/* External symbol has a data entry point - flag for later.
+				 * 3.10.5: only DREL; an ABS entry (EQU constant) resolves
+				 * now, as PREL does.  It used to be flagged and lost.       */
 				*(xrnext + FLG) |= FLGEXT;
 				xrnext = getint(xrprev = xrnext);
 				continue;
@@ -4618,6 +4626,8 @@ resolve()
 	 * cannot distinguish these populations once they overlap.       */
 	if ((*(epnext + FLG) & ~FLGAORG & 0xFF) == DREL)
 		value = epval + dbase;
+	else if ((*(epnext + FLG) & 0xFF) == ABS)
+		value = epval;              /* 3.10.5: EQU constant, as it is */
 	else if (*(epnext + FLG) & FLGAORG)
 		value = epval;              /* paged AORG: already virtual   */
 	else
