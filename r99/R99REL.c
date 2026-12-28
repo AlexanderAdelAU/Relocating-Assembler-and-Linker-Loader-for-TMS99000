@@ -211,7 +211,8 @@ relsyms() {
 		 * explicit grouped reference lists (XREFS scheme). */
 		if (sympoint->symflg & ENTBIT) {
 			item  = EPOINT;
-			type  = PREL;
+			/* an EQU constant is exported absolute, not relocated */
+			type  = (sympoint->symflg & RELBIT) ? PREL : ABS;
 			field = sympoint->symvalu;
 			memcpy(symbol, sympoint->symname, SYMLEN);
 			putrel();

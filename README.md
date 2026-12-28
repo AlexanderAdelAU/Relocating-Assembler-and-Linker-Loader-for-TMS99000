@@ -8,7 +8,7 @@
 - J.E. Hendrix — original Small-MAC linker (8080/CP/M, 1985)
 - Alex Cameron — TMS9900 port (1984), Eclipse cross-compiler (2015), ongoing development
 
-**Current version:** 3.10.4
+**Current version:** 3.10.5
 
 ---
 
@@ -57,6 +57,9 @@ link99 PROG.COM PROG.R99
 - The full TMS9900 instruction set, plus the TMS99105 additions (`BIND`, `BLSK`, `DIVS`, `MPYS`, `LST`, `LWP`, `TMB`, `TCMB`, `TSMB`).
 - Directives: `AORG`, `ORG`, `EQU`, `SET`, `BSS`, `BYTE`, `WORD`, `TEXT`, `EVEN`, `DXOP`, `IF`/`ELSE`/`ENDI`, `INCL`, `NAM`, `END`.
 - Linking: `ENT symbol` makes a symbol visible to other modules; `EXT symbol` refers to a symbol in another module.
+  - `ENT` of a name that no label defines is a `U` error. A name declared both `EXT` and `ENT` in one module is an `M` error.
+  - `ENT` of an `EQU` constant exports the constant as it is: link99 3.10.5 or later gives its references the value, not the value plus the module base.
+  - `WORD` of an `EXT` symbol (`WORD foo`, `WORD 1,foo`) is patched with the symbol's address. Before this release the reference was recorded one word early.
 - Symbols may be up to 15 characters, matching the REL format limit.
 
 ### Building
@@ -403,6 +406,7 @@ Key fields:
 | 3.10.2 | FATAL if a resident module ends at or above the lowest overlay address (a library member loaded after the overlays is placed above them by their size). Output unchanged |
 | 3.10.3 | Pages are per segment: paged blocks in different segments are never merged, `-Y` checks (segment, page) pairs, `window 8-n` may reach D. A paged block whose sector padding would cross its segment carries its true size, so an overlay may use its whole 4K page (the old >0FC0 limit) |
 | 3.10.4 | Page map raised from 192 to 384 entries: an EXE image is written in >1F8-byte blocks, one entry each, so the old limit capped an image at about 90K. Output unchanged |
+| 3.10.5 | An absolute entry point (R99 `ENT` of an `EQU` constant) resolves to its value; its references were left 0 with no error. Output unchanged for objects without one |
 
 ---
 
