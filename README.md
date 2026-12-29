@@ -22,6 +22,8 @@ This repository holds the Windows **cross** toolchain for the TMS9900/TMS99105. 
 | `link99/` | **link99** | Linker: `.R99` modules and libraries → `.COM` or paged `.EXE` (documented below) |
 | `drel/` | **drel** | Dumps and lints `.R99`/`.LIB` files, run by hand. Version 5.0 removed `-i` (overlay include files): `link99 -Y` builds the overlay table and thunks |
 | `Includes/`, `cfunctions/`, `rel99/` | | Shared headers, Small-C run-time functions and the REL file reader/writer used by the tools |
+| `toolchain/` | | The executables every build here uses: `r99`, `link99` and `drel` (built by `MAKE_TOOLS.bat`), and `smallcp`, `lib99` and `a99` (built elsewhere) |
+| `clib99/`, `iolib99/` | | The C and I/O libraries, built by `MAKE_CLIB99.bat` and `MAKE_IOLIB99.bat` with the tools in `toolchain/` |
 
 A typical build is: compile C to assembly with `smallcp` (from [Small-C-Plus-for-TMS9900-99000](https://github.com/AlexanderAdelAU/Small-C-Plus-for-TMS9900-99000)), assemble with `r99`, then link with `link99`.
 
@@ -63,6 +65,8 @@ link99 PROG.COM PROG.R99
 - Symbols may be up to 15 characters, matching the REL format limit.
 
 ### Building
+
+`MAKE_TOOLS.bat` builds `r99`, `link99` and `drel` into `toolchain\` with MinGW gcc on PATH (for a 64-bit mingw-w64, `SET ARCH=-m32` first). By hand:
 
 `r99` is K&R C built as a 32-bit Windows program with MinGW, together with the shared `Includes/` headers and the `cfunctions/` run-time:
 

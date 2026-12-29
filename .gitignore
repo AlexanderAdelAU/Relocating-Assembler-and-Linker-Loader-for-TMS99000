@@ -8,6 +8,9 @@ Release/
 # gcc output of the README's build lines, in the repository root
 /r99.exe
 /link99.exe
+/drel.exe
+# link99's data spill file, left wherever it runs
+DATA.DT$
 # Eclipse workspace files
 .settings/
 .project

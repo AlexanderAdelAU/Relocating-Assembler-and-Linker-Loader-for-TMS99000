@@ -5,7 +5,8 @@ REM ================================================================
 REM IOLIB99 strict split build for Small-C/Plus 1.06a
 REM
 REM   src\       = all source/build input files
-REM   toolchain\ = compiler/assembler/library executables
+REM   ..\toolchain\ = the repository's compiler/assembler/library
+REM                  executables (MAKE_TOOLS.bat builds r99/link99/drel)
 REM   build\     = disposable working directory (recreated every run)
 REM   dist\      = final IOLIB99.LIB / IOLIB99.NDX only
 REM
@@ -14,7 +15,7 @@ REM ================================================================
 
 set "ROOT=%~dp0"
 set "SRC=%ROOT%src"
-set "TOOLS=%ROOT%toolchain"
+set "TOOLS=%ROOT%..\toolchain"
 set "BUILD=%ROOT%build"
 set "DIST=%ROOT%dist"
 set "FINDSTR=%SystemRoot%\System32\findstr.exe"
